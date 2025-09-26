@@ -160,6 +160,7 @@ export const ArchiveSidebar: React.FC = () => {
                         <h3 className="archive-nav-heading">الفهرس</h3>
                         <ul className="archive-nav-list">
                            <li><NavLink to="/archive/codex/knowledge-tree">شجرة المعرفة</NavLink></li>
+                           <li><NavLink to="/archive/codex/character-archetypes">سجل النماذج الشخصية</NavLink></li>
                            <li><NavLink to="/archive/codex/location-archive">مدونة المواقع</NavLink></li>
                            <li><NavLink to="/archive/codex/architecture">موسوعة العمارة</NavLink></li>
                            <li><NavLink to="/archive/codex/logos-and-sigils">الشعارات والرموز</NavLink></li>

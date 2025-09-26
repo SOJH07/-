@@ -22,6 +22,7 @@ import ArchitectureArchive from './ArchitectureArchive';
 import SeeAlso from './SeeAlso';
 import SideNote from './SideNote';
 import KnowledgeTree from './KnowledgeTree';
+import CharacterArchetypes from './CharacterArchetypes';
 
 // Helper Component: GlyphSheet (moved outside ArticleDisplay for better structure)
 const GlyphSheet: React.FC<{ world: World }> = ({ world }) => {
@@ -148,6 +149,7 @@ const ArticleDisplay: React.FC = () => {
                         case 'virtue-vice-axis': loadedContent = <VirtueViceAxis />; pageTitle = 'محور الفضيلة والرذيلة'; break;
                         case 'knowledge-tree': loadedContent = <KnowledgeTree />; pageTitle = 'شجرة المعرفة'; break;
                         case 'lore-terms': loadedContent = <LoreTermsCodex />; pageTitle = 'فهرس المصطلحات'; break;
+                        case 'character-archetypes': loadedContent = <CharacterArchetypes />; pageTitle = 'سجل النماذج الشخصية'; break;
                         case 'premise':
                             const premiseText = lorePack.lore_pack.canon.premise;
                             const splitIndex = premiseText.indexOf('من يعبر');

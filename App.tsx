@@ -6,6 +6,7 @@ import ThemeToggleButton from './components/ThemeToggleButton';
 import ArchivePage from './components/ArchivePage';
 import ArticleDisplay from './components/ArticleDisplay';
 import { TheThreshold } from './components/TheThreshold';
+import CharacterArchetypes from './components/CharacterArchetypes';
 
 
 const App: React.FC = () => {
@@ -25,6 +26,7 @@ const App: React.FC = () => {
                     <Route path="realms/:realmSlug/:sectionSlug" element={<ArticleDisplay />} />
                     <Route path="cosmology/:slug" element={<ArticleDisplay />} />
                     <Route path="codex/:slug" element={<ArticleDisplay />} />
+                    <Route path="codex/character-archetypes" element={<CharacterArchetypes />} />
                 </Route>
             </Routes>
         </>
