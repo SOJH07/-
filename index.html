@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Worldsmith for the Eight Realms</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+         * Worldsmith for the Eight Realms :: Redesigned Design System
+         * ===================================================================== */
+        
+        /* 1. THEME & VARIABLES
+        * ===================================================================== */
+        :root {
+            /* Primary Theme */
+            --color-bg: #F7F5F2; /* Soft Off-White */
+            --color-bg-light: #EDEAE5; /* Warm Gray */
+            --color-surface: #FFFFFF; /* For Cards */
+            --color-text-primary: #3D3B38; /* Dark Warm Gray */
+            --color-text-secondary: #8A8782; /* Medium Warm Gray */
+            --color-border: #DCD9D3;
+            --color-accent: #6A7B63; /* Muted Sage Green */
+            --color-accent-glow: #8A9A83;
+            --color-destructive: #C55A4A;
+            --realm-accent-color: var(--color-accent); /* Dynamic accent for RealmPage */
+
+            /* Archive Theme (aligned with primary) */
+            --archive-bg: var(--color-bg);
+            --archive-text: var(--color-text-primary);
+            --archive-header: var(--color-accent);
+            --archive-subheader: color-mix(in srgb, var(--color-accent) 70%, var(--color-text-secondary));
+            --archive-border: var(--color-border);
+            --archive-border-light: color-mix(in srgb, var(--color-border) 50%, transparent);
+
+            /* Fonts */
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-arabic: 'Noto Sans Arabic', sans-serif;
+            
+            --transition-speed-fast: 0.2s;
+            --transition-speed-med: 0.4s;
+        }
+
+        /* Dark Theme Variables */
+        body.dark-theme {
+            --color-bg: #1A1A1E;
+            --color-bg-light: #111116;
+            --color-surface: #2C2C32;
+            --color-text-primary: #EDEAE5;
+            --color-text-secondary: #8A8782;
+            --color-border: #3D3B38;
+            --archive-bg: var(--color-bg);
+            --archive-text: var(--color-text-primary);
+            --archive-header: var(--color-accent);
+            --archive-subheader: color-mix(in srgb, var(--color-accent) 70%, var(--color-text-secondary));
+            --archive-border: var(--color-border);
+            --archive-border-light: color-mix(in srgb, var(--color-border) 50%, transparent);
+        }
+
+        /* 2. BASE & RESET
+        * ===================================================================== */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            color: var(--color-text-primary);
+            background-color: var(--color-bg);
+            transition: background-color var(--transition-speed-med) ease, color var(--transition-speed-med) ease;
+            position: relative;
+            overflow-x: hidden;
+            font-size: 16px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        #root {
+            isolation: isolate;
+        }
+        
+        /* 3. SUBTLE BACKGROUND TEXTURE & AMBIANCE
+        * ===================================================================== */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="1" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23f)"/></svg>');
+            opacity: 0.07;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        body.dark-theme::after {
+             opacity: 0.04;
+        }
+
+        .realm-ambiance {
+            position: fixed;
+            top: 50%; left: 50%;
+            width: 150vw; height: 150vh;
+            transform: translate(-50%, -50%);
+            transition: all 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+            pointer-events: none;
+            z-index: -2;
+            will-change: opacity, background, transform;
+        }
+
+        /* New Interactive Ambiance for RealmPage */
+        .interactive-ambiance {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            pointer-events: none;
+            z-index: -2;
+            opacity: 0;
+            --base-opacity: 0.18;
+            --glow-opacity: 0.3;
+            transition: opacity 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            will-change: background;
+        }
+        .realm-page-container .interactive-ambiance {
+            opacity: 1; /* Fade in on page load */
+        }
+        .interactive-ambiance::before {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: 
+                radial-gradient(circle at 20% 20%, var(--color-2) 0%, transparent 25%),
+                radial-gradient(circle at 80% 30%, var(--color-3) 0%, transparent 25%),
+                radial-gradient(circle at 60% 80%, var(--color-4) 0%, transparent 30%);
+            opacity: var(--base-opacity);
+            filter: blur(100px);
+            animation: drift 45s infinite linear alternate;
+        }
+        .interactive-ambiance::after {
+            content: '';
+            position: absolute;
+            inset: -50%;
+            background: radial-gradient(
+                circle at calc(var(--mouse-x, 0.5) * 100%) calc(var(--mouse-y, 0.5) * 100%), 
+                var(--color-1) 0%, 
+                transparent 20%
+            );
+            opacity: var(--glow-opacity);
+            filter: blur(80px);
+            transition: background 0.2s ease-out;
+        }
+        body.dark-theme .interactive-ambiance {
+            --base-opacity: 0.25;
+            --glow-opacity: 0.4;
+            mix-blend-mode: color-dodge;
+        }
+        @keyframes drift {
+            0% { transform: translate(0%, 0%) rotate(0deg); }
+            100% { transform: translate(5%, 10%) rotate(20deg); }
+        }
+
+        /* 4. TYPOGRAPHY & GLOBAL STYLES
+        * ===================================================================== */
+        h1, h2, h3, h4, h5, h6 {
+            font-family: var(--font-display);
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        h1 { font-size: 4.5rem; line-height: 1.1; }
+        h2 { font-size: 3rem; line-height: 1.2; }
+        h3 { font-size: 1.5rem; }
+        p { line-height: 1.65; font-size: 1rem; }
+        a { color: var(--color-accent); text-decoration: none; transition: color var(--transition-speed-fast) ease; }
+        a:hover { color: color-mix(in srgb, var(--color-accent) 70%, black); }
+        body.dark-theme a:hover { color: color-mix(in srgb, var(--color-accent) 80%, white); }
+
+        ::selection { background-color: var(--color-accent); color: white; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+        ::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-text-secondary); }
+        body.dark-theme ::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+
+        /* 5. CARD COMPONENT
+        * ===================================================================== */
+        .card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            position: relative;
+        }
+        body.dark-theme .card {
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        /* =====================================================================
+         * REALM BANNER
+         * ===================================================================== */
+        .realm-banner-container {
+            grid-column: 1 / -1; /* Span full width if inside a grid */
+            aspect-ratio: 16 / 5; /* A nice wide banner aspect ratio */
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--color-bg-light);
+            animation: fadeInRise 0.6s ease-out 0.1s backwards;
+        }
+
+        .realm-banner-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .banner-state {
+            padding: 2rem;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .banner-state.error-state {
+            background: color-mix(in srgb, var(--color-destructive) 10%, transparent);
+            border: 1px solid color-mix(in srgb, var(--color-destructive) 30%, transparent);
+            color: var(--color-text-primary);
+        }
+        .banner-state.error-state svg {
+            height: 2.5rem;
+            width: 2.5rem;
+            color: var(--color-destructive);
+            margin: 0 auto 1rem;
+        }
+        .banner-state.error-state h3 { font-family: var(--font-arabic); }
+
+        /* 6. BUTTONS & FORMS
+        * ===================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-family: var(--font-body);
+            text-align: center;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all var(--transition-speed-fast) ease;
+            text-decoration: none;
+        }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+        .btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .generate-button {
+            width: 100%;
+            background: var(--realm-accent-color);
+            color: var(--color-surface);
+            font-size: 1.125rem;
+            font-family: var(--font-body);
+            font-weight: 600;
+            border-color: transparent;
+            box-shadow: 0 2px 8px 0px color-mix(in srgb, var(--realm-accent-color) 30%, transparent);
+        }
+        .generate-button:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--realm-accent-color) 85%, black);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px 0px color-mix(in srgb, var(--realm-accent-color) 40%, transparent);
+        }
+        body.dark-theme .generate-button {
+             color: var(--color-bg);
+        }
+         body.dark-theme .generate-button:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--realm-accent-color) 85%, white);
+        }
+
+        /* 6.1 TOOLTIPS
+        * ===================================================================== */
+        @keyframes fadeInRiseDropdown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        [data-tooltip-ar] {
+            position: relative;
+        }
+        [data-tooltip-ar]::after {
+            content: attr(data-tooltip-ar);
+            position: absolute;
+            left: 105%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: max-content;
+            max-width: 250px;
+            padding: 0.75rem 1rem;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            color: var(--color-text-primary);
+            
+            font-family: var(--font-arabic);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            text-align: right;
+            direction: rtl;
+            
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            z-index: 100;
+            
+            transition: opacity 0.2s ease-out 0.3s, visibility 0.2s ease-out 0.3s;
+        }
+        [data-tooltip-ar]:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* 6.2 NEW GENERATION TOOLBAR
+        * ===================================================================== */
+        .generation-toolbar {
+            position: fixed;
+            top: 1.5rem;
+            left: 50%;
+            transform: translate(-50%, -150%);
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            pointer-events: none;
+        }
+        .generation-toolbar.visible {
+            transform: translate(-50%, 0);
+            pointer-events: auto;
+        }
+        .toolbar-content {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 0.75rem 1rem 0.75rem 1.5rem;
+        }
+        .selection-info {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            color: var(--color-text-secondary);
+        }
+        .selection-count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--realm-accent-color);
+            font-family: var(--font-mono);
+        }
+        .selection-label {
+            font-family: var(--font-arabic);
+            font-size: 1rem;
+        }
+        .batch-options {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0 1.5rem;
+            border-left: 1px solid var(--color-border);
+            border-right: 1px solid var(--color-border);
+        }
+        .toggle-label {
+            font-family: var(--font-arabic);
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+            font-weight: 600;
+        }
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--color-bg-light);
+            transition: .4s;
+            border-radius: 22px;
+            border: 1px solid var(--color-border);
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        body.dark-theme .slider:before {
+            background-color: var(--color-text-secondary);
+        }
+        input:checked + .slider {
+            background-color: var(--realm-accent-color);
+            border-color: var(--realm-accent-color);
+        }
+        input:checked + .slider:before {
+            transform: translateX(18px);
+            background-color: white;
+        }
+        input:disabled + .slider {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .toolbar-content .generate-button {
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            font-family: var(--font-arabic);
+            width: auto;
+        }
+
+        /* 7. ATLAS HUB ADDITIONS */
+        /* ===================================================================== */
+        .realm-grid-view {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            overflow-y: auto;
+            animation: fadeInRise 0.8s ease-out;
+        }
+        @media (max-width: 1200px) {
+            .realm-grid-view {
+                padding: 1rem;
+            }
+        }
+
+        .realm-grid-card {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            text-decoration: none;
+            color: var(--color-text-primary);
+        }
+
+        .realm-grid-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--realm-accent-color);
+            box-shadow: 0 12px 35px -8px color-mix(in srgb, var(--realm-accent-color) 25%, transparent);
+            background-color: var(--color-bg);
+        }
+
+        .realm-grid-card-sigil {
+            width: 60px;
+            height: 60px;
+            flex-shrink: 0;
+            color: var(--color-text-secondary);
+            margin-top: 0.25rem;
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .realm-grid-card:hover .realm-grid-card-sigil {
+            color: var(--realm-accent-color);
+            transform: scale(1.1);
+        }
+        
+        .realm-grid-card-text {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .realm-grid-card-name {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .realm-grid-card-desc-en {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--color-text-primary);
+            line-height: 1.5;
+        }
+
+        .realm-grid-card-desc-ar {
+            font-family: var(--font-arabic);
+            font-size: 1rem;
+            font-weight: 400;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+            margin-top: 0.5rem;
+            font-style: italic;
+        }
+
+
+        /* =====================================================================
+         * 8. SOMNIS ARCHIVE WIKI (REDESIGNED)
+         * ===================================================================== */
+        body.archive-active { 
+            background-color: var(--archive-bg); 
+            overflow-y: auto;
+        }
+        
+        .archive-layout-container {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            align-items: flex-start;
+        }
+
+        .archive-sidebar-wrapper {
+            position: sticky;
+            top: 2rem;
+            height: calc(100vh - 4rem);
+            overflow-y: auto;
+            border: 1px solid var(--archive-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            padding: 1.5rem;
+        }
+        /* Custom scrollbar for sidebar */
+        .archive-sidebar-wrapper::-webkit-scrollbar { width: 6px; }
+        .archive-sidebar-wrapper::-webkit-scrollbar-track { background: transparent; }
+        .archive-sidebar-wrapper::-webkit-scrollbar-thumb { background: var(--archive-border); border-radius: 3px; }
+        .archive-sidebar-wrapper:hover::-webkit-scrollbar-thumb { background: var(--archive-subheader); }
+        
+        .archive-to-atlas-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            margin: 1.5rem 0;
+            border: 1px solid var(--archive-border);
+            border-radius: 6px;
+            background-color: var(--color-surface);
+            color: var(--archive-text);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-family: var(--font-arabic);
+            transition: all 0.2s ease;
+        }
+        .archive-to-atlas-link:hover {
+            background-color: var(--color-bg);
+            color: var(--archive-header);
+            border-color: var(--archive-header);
+        }
+        .archive-to-atlas-link svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            transition: transform 0.2s ease;
+        }
+        .archive-to-atlas-link:hover svg {
+            transform: scale(1.1);
+        }
+
+        .archive-sidebar-header h2 {
+            font-family: var(--font-arabic);
+            font-size: 1.75rem;
+            color: var(--archive-header);
+        }
+        .archive-sidebar-header p {
+            font-family: var(--font-arabic);
+            color: var(--archive-subheader);
+        }
+        .archive-nav-group {
+            margin-top: 2rem;
+        }
+        .archive-nav-heading {
+            font-family: var(--font-arabic);
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--archive-subheader);
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--archive-border-light);
+            text-align: right;
+        }
+        .archive-nav-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: right;
+        }
+        .archive-nav-list li a {
+            display: block;
+            padding: 0.6rem 0.5rem;
+            color: var(--archive-text);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .archive-nav-list li a:hover {
+            background-color: var(--color-bg);
+            color: var(--archive-header);
+        }
+        .archive-nav-list li a.active {
+            background-color: var(--archive-header);
+            color: var(--color-surface);
+        }
+        body.dark-theme .archive-nav-list li a.active {
+            color: var(--color-bg);
+        }
+
+        .archive-realm-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+        .archive-realm-sigil {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1;
+            border-radius: 4px;
+            color: var(--archive-subheader);
+            transition: all 0.2s ease;
+        }
+        .archive-realm-sigil:hover {
+            background-color: var(--color-bg);
+            color: var(--archive-header);
+        }
+        .archive-realm-sigil.active {
+            background-color: var(--color-bg);
+            color: var(--archive-header);
+            box-shadow: inset 0 0 0 2px var(--archive-header);
+        }
+        .archive-realm-sigil svg {
+            width: 60%;
+            height: 60%;
+        }
+
+        @media (max-width: 1024px) {
+            .archive-layout-container {
+                grid-template-columns: 1fr;
+            }
+            .archive-sidebar-wrapper {
+                position: static;
+                height: auto;
+                max-height: none;
+                margin-bottom: 2rem;
+            }
+        }
+        
+        .archive-main-content {
+            perspective: 1000px;
+        }
+        .archive-main-content .card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+        @keyframes contentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) rotateX(-2deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0deg);
+            }
+        }
+        .archive-content-wrapper {
+            width: 100%;
+            animation: contentFadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+        .archive-content {
+            background: var(--color-surface);
+            border: 1px solid var(--archive-border);
+            border-radius: 8px;
+            padding: 2.5rem 3rem;
+            min-height: 500px;
+            position: relative;
+        }
+        .archive-content::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><defs><pattern id="p" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h10v10H0z" fill="rgba(237, 234, 229, 0.5)"/><path d="M0 5h10" stroke="rgba(220, 217, 211, 0.5)" stroke-width="0.5"/></pattern></defs><rect width="100%" height="100%" fill="url(%23p)"/></svg>');
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: -1;
+        }
+        body.dark-theme .archive-content::before {
+            opacity: 0.1;
+        }
+
+        .archive-article-header {
+            border-bottom: 1px solid var(--archive-border);
+            padding-bottom: 2rem;
+            margin-bottom: 2.5rem;
+        }
+         .archive-article-header .header-with-icon {
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 1.5rem;
+            align-items: center;
+            text-align: right;
+        }
+        .archive-article-header .header-icon {
+            width: 5rem;
+            height: 5rem;
+            flex-shrink: 0;
+        }
+        .archive-article-header h1 {
+            font-size: 4rem;
+            color: var(--archive-text);
+            font-weight: 700;
+            line-height: 1.1;
+            font-family: var(--font-display);
+        }
+        .archive-article-header[dir="rtl"] h1 {
+            font-family: var(--font-arabic);
+        }
+        .archive-article-header .article-subtitle {
+            font-size: 1.25rem;
+            color: var(--archive-subheader);
+            margin-top: 0.75rem;
+            font-family: var(--font-arabic);
+        }
+        
+        .article-section { margin-bottom: 2.5rem; }
+        .article-section h3.article-section-title {
+            font-size: 1.75rem;
+            margin-bottom: 1.25rem;
+            color: var(--realm-accent-color, var(--archive-header));
+            font-family: var(--font-arabic);
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--archive-border-light);
+        }
+        .article-section p {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            color: var(--archive-text);
+            max-width: 75ch;
+            font-family: var(--font-arabic);
+        }
+        .dramatic-arc-list {
+            list-style-type: arabic-indic;
+            padding-right: 2rem;
+        }
+        .dramatic-arc-list li {
+            font-family: var(--font-arabic);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+        .decorative-hr {
+            border: 0;
+            height: 2px;
+            background-image: linear-gradient(to right, transparent, var(--archive-border-light), transparent);
+            text-align: center;
+            margin: 3.5rem 0;
+            position: relative;
+        }
+        .decorative-hr::after {
+            content: '❧';
+            display: inline-block;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--archive-border);
+            background-color: var(--color-surface);
+            padding: 0 1rem;
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .entity-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .entity-card {
+            background-color: var(--color-bg);
+            border: 1px solid var(--archive-border-light);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .entity-card:hover {
+            transform: translateY(-5px);
+            background-color: var(--color-surface);
+            box-shadow: 0 10px 30px -5px color-mix(in srgb, var(--realm-accent-color, black) 15%, transparent);
+            border-color: var(--realm-accent-color, var(--archive-header));
+        }
+        .entity-card h4 {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--realm-accent-color, var(--archive-header));
+            margin-bottom: 0.25rem;
+        }
+        .entity-card h5 {
+            font-family: var(--font-arabic);
+            font-size: 1.1rem;
+            color: var(--archive-subheader);
+            font-weight: normal;
+            margin-top: 0.25rem;
+            margin-bottom: 1rem;
+        }
+        .entity-card p {
+            font-size: 1rem;
+            line-height: 1.7;
+            font-family: var(--font-arabic);
+            flex-grow: 1;
+        }
+
+        /* Metaphysical Blueprint Styles */
+        .blueprint-container {
+            border: 1px solid var(--archive-border);
+            border-radius: 8px;
+            background-color: var(--color-surface);
+            margin-top: 1.5rem;
+            overflow: hidden;
+        }
+        .blueprint-row {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            align-items: start;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--archive-border-light);
+            gap: 2rem;
+            transition: background-color 0.2s ease;
+        }
+        .blueprint-container .blueprint-row:last-child {
+            border-bottom: none;
+        }
+        .blueprint-row:hover {
+            background-color: var(--color-bg);
+        }
+        .blueprint-row h4 {
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            color: var(--archive-subheader);
+            padding-top: 0.1rem;
+            text-align: right;
+            border-right: 2px solid var(--realm-accent-color, var(--archive-header));
+            padding-right: 1.5rem;
+            margin: 0;
+        }
+        .blueprint-row p {
+            font-family: var(--font-arabic);
+            font-size: 1.1rem;
+            color: var(--archive-text);
+            line-height: 1.8;
+            margin: 0;
+        }
+        @media (max-width: 768px) {
+            .blueprint-row {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+                padding: 1rem;
+            }
+            .blueprint-row h4 {
+                text-align: right;
+                border-right: none;
+                border-bottom: 1px solid var(--archive-border-light);
+                padding-right: 0;
+                padding-bottom: 0.75rem;
+                margin-bottom: 0.75rem;
+            }
+        }
+
+        /* 8.1 RICH LORE TOOLTIPS (React-based)
+        * ===================================================================== */
+        .lore-term {
+            text-decoration: underline dotted var(--archive-subheader);
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+            cursor: help;
+            position: relative;
+            outline: none;
+        }
+
+        .lore-tooltip-popup {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-10px);
+            width: max-content;
+            max-width: 350px;
+            padding: 1rem;
+            background-color: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+            color: var(--archive-text);
+            font-family: var(--font-arabic);
+            font-size: 1rem;
+            line-height: 1.7;
+            text-align: right;
+            direction: rtl;
+            z-index: 100;
+            animation: fadeInRiseDropdown 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        body.dark-theme .lore-tooltip-popup {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .lore-tooltip-popup p {
+            margin-bottom: 1rem;
+        }
+
+        .lore-tooltip-popup .tooltip-link {
+            display: inline-block;
+            background-color: var(--color-bg);
+            border: 1px solid var(--archive-border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-family: var(--font-arabic);
+        }
+
+        .lore-tooltip-popup .tooltip-link:hover {
+            background-color: var(--archive-header);
+            color: var(--color-surface);
+            border-color: var(--archive-header);
+        }
+
+        body.dark-theme .lore-tooltip-popup .tooltip-link:hover {
+            color: var(--color-bg);
+        }
+
+        
+        /* 8.2 NEW ARCHIVE FEATURES */
+        /* ===================================================================== */
+        .article-body-with-sidenotes {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 3rem;
+        }
+        .main-text { grid-column: 1; }
+        .side-note { 
+            grid-column: 2;
+            font-size: 0.9rem;
+            font-family: var(--font-arabic);
+            color: var(--archive-subheader);
+            line-height: 1.7;
+            padding: 1rem;
+            background: var(--color-bg);
+            border-right: 2px solid var(--archive-border);
+            border-radius: 4px;
+        }
+
+        .see-also-box {
+            margin-top: 3rem;
+            padding: 1.5rem;
+            background: var(--color-bg);
+            border: 1px solid var(--archive-border-light);
+            border-radius: 8px;
+        }
+        .see-also-box h4 {
+            font-family: var(--font-arabic);
+            font-size: 1.25rem;
+            color: var(--archive-subheader);
+            margin-bottom: 1rem;
+        }
+        .see-also-box ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .see-also-box li a {
+            display: block;
+            background: var(--color-surface);
+            border: 1px solid var(--archive-border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            font-weight: 600;
+            font-family: var(--font-arabic);
+            color: var(--archive-text);
+        }
+        .see-also-box li a:hover {
+            color: var(--archive-header);
+            border-color: var(--archive-header);
+        }
+
+        /* 8.3 KNOWLEDGE TREE
+        * ===================================================================== */
+        .knowledge-tree-container {
+            width: 100%;
+            height: 80vh;
+            min-height: 600px;
+            position: relative;
+        }
+        .knowledge-tree-svg {
+            width: 100%;
+            height: 100%;
+            font-family: var(--font-arabic);
+        }
+        .knowledge-tree-svg .tree-line {
+            stroke: var(--archive-border);
+            stroke-width: 1.5;
+            stroke-dasharray: 4;
+            animation: dash-flow 30s linear infinite;
+            transition: all 0.3s ease;
+        }
+        @keyframes dash-flow { to { stroke-dashoffset: -100; } }
+
+        /* Premise Links: Thicker, solid, and with hover glow */
+        .knowledge-tree-svg .premise-link {
+            stroke-width: 3;
+            stroke-dasharray: none;
+        }
+        .knowledge-tree-svg .tree-branch:hover .premise-link {
+            stroke: var(--realm-accent-color);
+            filter: url(#line-glow);
+        }
+
+        .knowledge-tree-svg .tree-node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .knowledge-tree-svg .tree-node circle,
+        .knowledge-tree-svg .tree-node rect {
+            stroke: var(--archive-subheader);
+            stroke-width: 2;
+            fill: var(--color-surface);
+            transition: all 0.3s ease;
+        }
+        .knowledge-tree-svg .tree-node text {
+            fill: var(--archive-text);
+            font-weight: 700;
+            text-anchor: middle;
+            font-size: 12px;
+            pointer-events: none;
+            transition: fill 0.3s ease;
+        }
+        .knowledge-tree-svg .tree-node:hover circle,
+        .knowledge-tree-svg .tree-node:hover rect {
+            stroke-width: 3.5;
+            transform: scale(1.1);
+            transform-origin: center;
+        }
+        .knowledge-tree-svg .tree-node:hover text {
+            font-weight: bold;
+            fill: var(--archive-header);
+        }
+
+        .knowledge-tree-svg .tree-node.premise-node rect { 
+            fill: var(--color-bg); 
+            stroke-width: 3;
+            stroke: var(--archive-header);
+        }
+        .knowledge-tree-svg .tree-node.premise-node:hover rect { 
+            fill: var(--color-surface);
+            stroke: var(--color-accent);
+        }
+
+        /* Realm-specific node colors */
+        .knowledge-tree-svg .tree-node.realm-node circle {
+            stroke: var(--realm-accent-color);
+            fill: color-mix(in srgb, var(--realm-accent-color) 10%, var(--color-surface));
+        }
+        .knowledge-tree-svg .tree-node.realm-node:hover circle {
+            fill: color-mix(in srgb, var(--realm-accent-color) 25%, var(--color-surface));
+        }
+        .knowledge-tree-svg .tree-node.realm-node text { 
+            font-size: 14px; 
+            font-family: var(--font-display); 
+        }
+
+        .knowledge-tree-svg .tree-node.virtue-node circle {
+            stroke-width: 1.5;
+            stroke: var(--virtue-color);
+            fill: color-mix(in srgb, var(--virtue-color) 10%, var(--color-surface));
+        }
+        .knowledge-tree-svg .tree-node.vice-node circle {
+            stroke-width: 1.5;
+            stroke: var(--vice-color);
+            fill: color-mix(in srgb, var(--vice-color) 10%, var(--color-surface));
+        }
+        .knowledge-tree-svg .tree-node.virtue-node:hover circle,
+        .knowledge-tree-svg .tree-node.vice-node:hover circle {
+            stroke-width: 3;
+        }
+        
+        .knowledge-tree-tooltip {
+            position: absolute;
+            background: var(--color-surface);
+            border: 1px solid var(--archive-border);
+            border-radius: 6px;
+            padding: 1rem;
+            max-width: 300px;
+            pointer-events: none;
+            z-index: 100;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            opacity: 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .knowledge-tree-tooltip h4 {
+            font-family: var(--font-display);
+            margin-bottom: 0.5rem;
+        }
+        .knowledge-tree-tooltip p {
+            font-family: var(--font-arabic);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+
+        /* =====================================================================
+         * 9. NAVIGATION ELEMENTS
+         * ===================================================================== */
+        .back-to-atlas-btn {
+            position: fixed;
+            top: 1rem;
+            left: 1.5rem;
+            z-index: 1001;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--color-surface);
+            color: var(--color-text-secondary);
+            border: 1px solid var(--color-border);
+            cursor: pointer;
+            transition: all var(--transition-speed-fast) ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-decoration: none;
+        }
+        .back-to-atlas-btn:hover {
+            color: var(--color-text-primary);
+            border-color: var(--color-text-secondary);
+            transform: translateY(-2px) scale(1.05);
+        }
+        .back-to-atlas-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+        @media (max-width: 768px) {
+            .back-to-atlas-btn {
+                top: 0.75rem;
+                left: 0.75rem;
+            }
+        }
+
+        /* 10. ACCESSIBILITY ENHANCEMENTS
+        * ===================================================================== */
+        /* Remove outline for mouse users, but provide a clear indicator for keyboard/assistive tech users */
+        *:focus {
+            outline: none;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--realm-accent-color, var(--color-accent));
+            outline-offset: 2px;
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--realm-accent-color, var(--color-accent)) 30%, transparent);
+            border-radius: 4px;
+            transition: outline 0.1s ease, box-shadow 0.1s ease;
+        }
+        
+        /* Prevent body from getting a focus ring if somehow focused */
+        body:focus-visible {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /* =====================================================================
+         * 11. WORLD-SPECIFIC THEMES (REPLACES AMBIANCE)
+         * ===================================================================== */
+        
+        .realm-page-container {
+            transition: background-color 1.2s ease;
+        }
+        .realm-page-container .card {
+            transition: background-color 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, backdrop-filter 0.5s ease, border-radius 0.5s ease;
+        }
+
+        /* 11.1 Pyrren: Basalt & Ember */
+        .realm-page-container--Pyrren { --color-bg: #110f0e; --color-surface: rgba(26,26,30,0.5); --color-text-primary: #EDEAE5; --color-border: #3D3B38; }
+        .realm-page-container--Pyrren::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"%3E%3Cfilter id="f"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" stitchTiles="stitch"/%3E%3CfeMorphology operator="dilate" radius="1.5"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23f)"/%3E%3C/svg%3E');
+            opacity: 0.08;
+        }
+        .realm-page-container--Pyrren::after {
+            content: ''; position: fixed; bottom: -50vh; left: 0; right: 0; height: 100vh; z-index: -2; pointer-events: none;
+            background: radial-gradient(circle at 50% 100%, var(--vice-color) 0%, transparent 60%);
+            animation: pyrren-glow 8s infinite alternate ease-in-out;
+        }
+        @keyframes pyrren-glow { from { opacity: 0.3; transform: scale(1); } to { opacity: 0.5; transform: scale(1.1); } }
+        .realm-page-container--Pyrren .card { background-color: rgba(17,15,14,0.6); border-color: #4a3a2a; backdrop-filter: blur(10px); }
+        .realm-page-container--Pyrren .generate-button {
+            background: var(--vice-color);
+            box-shadow: 0 0 15px 0px color-mix(in srgb, var(--vice-color) 40%, transparent);
+            animation: pyrren-button-pulse 3s infinite ease-in-out;
+        }
+        @keyframes pyrren-button-pulse { 0%, 100% { background: var(--vice-color); box-shadow: 0 0 15px 0px color-mix(in srgb, var(--vice-color) 40%, transparent); } 50% { background: var(--virtue-color); box-shadow: 0 0 20px 0px color-mix(in srgb, var(--virtue-color) 50%, transparent); } }
+
+        /* 11.2 Somnis: Vellum & Dust */
+        .realm-page-container--Somnis { --color-bg: #EFE9DA; --color-text-primary: #3D3B38; --color-border: #DCD9D3; }
+        .realm-page-container--Somnis::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"%3E%3Cfilter id="f"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23f)"/%3E%3C/svg%3E');
+            opacity: 0.3; mix-blend-mode: multiply;
+        }
+        .realm-page-container--Somnis .card { background-color: rgba(233,226,209, 0.7); backdrop-filter: blur(4px); }
+        .realm-page-container--Somnis .result-display-container { animation: somnis-text-fade-in 1.5s ease-out; }
+        @keyframes somnis-text-fade-in { from { opacity: 0.3; } to { opacity: 1; } }
+
+        /* 11.3 Vaelith: Crystal & Light */
+        .realm-page-container--Vaelith { --color-bg: #0F1014; --color-surface: rgba(237,237,244,0.1); --color-text-primary: #EDEDF4; --color-border: rgba(105, 209, 227, 0.3); }
+        .realm-page-container--Vaelith::after {
+            content: ''; position: fixed; inset: 0; z-index: -2;
+            background: linear-gradient(120deg, var(--virtue-color), var(--vice-color), #E6C85E);
+            background-size: 200% 200%; opacity: 0.15; filter: blur(100px);
+            animation: vaelith-spectral-glow 20s infinite alternate ease-in-out;
+        }
+        @keyframes vaelith-spectral-glow { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+        .realm-page-container--Vaelith .card { background-color: rgba(237,237,244,0.05); backdrop-filter: blur(12px) saturate(150%); border: 1px solid rgba(237,237,244,0.2); box-shadow: 0 0 30px rgba(0,0,0,0.3); }
+
+        /* 11.4 Lureth: Velvet & Gold */
+        .realm-page-container--Lureth { --color-bg: #2c1d27; --color-text-primary: #EDE2D2; --color-border: #5A3A2C; }
+        .realm-page-container--Lureth::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background: linear-gradient(to bottom, #1a1a1e, #5a3a2c);
+        }
+        .realm-page-container--Lureth .card { background-color: rgba(90,58,44,0.2); border: 1px solid #D9A441; box-shadow: 0 0 15px rgba(217,164,65,0.2); }
+        .realm-page-container--Lureth .generate-button { background-color: #D9A441; color: #2c1d27; text-shadow: none; }
+        .realm-page-container--Lureth .generate-button:hover { box-shadow: 0 0 20px rgba(217,164,65,0.5); }
+
+        /* 11.5 Choros: Grid & Pulse */
+        .realm-page-container--Choros { --color-bg: #3C4147; --color-surface: #494E56; --color-text-primary: #D9D6CF; --color-border: #6E7279; }
+        .realm-page-container--Choros::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background-image: linear-gradient(rgba(217,214,207,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(217,214,207,0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: choros-grid-scan 10s linear infinite;
+        }
+        @keyframes choros-grid-scan { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+        .realm-page-container--Choros .card, .realm-page-container--Choros .btn { border-radius: 0; }
+        .realm-page-container--Choros .card, .realm-page-container--Choros .btn, .realm-page-container--Choros .overview-button { animation: choros-pulse 2s infinite ease-in-out; }
+        @keyframes choros-pulse { 0%, 100% { box-shadow: 0 0 10px 0px color-mix(in srgb, var(--realm-accent-color) 20%, transparent); } 50% { box-shadow: 0 0 20px 5px color-mix(in srgb, var(--realm-accent-color) 30%, transparent); } }
+
+        /* 11.6 Draven: Stone & Leather */
+        .realm-page-container--Draven { --color-bg: #3a3632; --color-surface: #494E56; --color-text-primary: #D6D3CC; --color-border: #6A543E; }
+        .realm-page-container--Draven::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600"%3E%3Cfilter id="f"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="5" seed="10"/%3E%3CfeDiffuseLighting lighting-color="%23888" surfaceScale="8"%3E%3CfeDistantLight azimuth="45" elevation="60"/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23f)"/%3E%3C/svg%3E');
+            opacity: 0.1;
+        }
+        .realm-page-container--Draven .card { background-color: rgba(73,78,86,0.5); border: 2px solid #6A543E; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        .realm-page-container--Draven .btn { transition-duration: 0.5s; }
+
+        /* 11.7 Malvora: Industrial & Glitch */
+        .realm-page-container--Malvora { --color-bg: #0A0B0C; --color-surface: #1a1c1d; --color-text-primary: #E4DED6; --color-border: #4a4c4e; --realm-accent-color: #77B06A; }
+        .realm-page-container--Malvora::before {
+            content: ''; position: fixed; inset: 0; z-index: -3;
+            background-image: linear-gradient(rgba(12,13,10,0.5) 50%, transparent 0);
+            background-size: 100% 4px;
+            animation: malvora-scan 0.3s linear infinite;
+        }
+        @keyframes malvora-scan { from { background-position: 0 0; } to { background-position: 0 4px; } }
+        .realm-page-container--Malvora .card:hover { animation: malvora-glitch 0.5s steps(2,end) infinite; }
+        @keyframes malvora-glitch { 0%{transform:translate(0)} 20%{transform:translate(-3px,3px)} 40%{transform:translate(3px,-3px)} 60%{transform:translate(-3px,-3px)} 80%{transform:translate(3px,3px)} 100%{transform:translate(0)} }
+        .realm-page-container--Malvora .generate-button { text-shadow: 0 0 5px currentColor; }
+
+        /* 11.8 Nihyra: Minimal & Clean */
+        .realm-page-container--Nihyra { --color-bg: #FFFFFF; --color-surface: #FFFFFF; --color-text-primary: #14161B; --color-border: #D9DBDE; }
+        body.dark-theme .realm-page-container--Nihyra { --color-bg: #000000; --color-surface: #000000; --color-text-primary: #ECEEF0; --color-border: #5E6369; }
+        .realm-page-container--Nihyra .card { background: transparent; box-shadow: none; animation: none; }
+        .realm-page-container--Nihyra .btn { border-radius: 0; background: transparent; color: var(--color-text-primary); border-width: 1px; }
+        .realm-page-container--Nihyra .generate-button { background: var(--color-text-primary); color: var(--color-bg); }
+        .realm-page-container--Nihyra .result-display-container { padding: 2rem; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.16.0",
+    "react/": "https://aistudiocdn.com/react@^19.1.1/",
+    "react": "https://aistudiocdn.com/react@^19.1.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.1.1/",
+    "react-router-dom": "https://aistudiocdn.com/react-router-dom@^6.25.1",
+    "react-router-dom/": "https://aistudiocdn.com/react-router-dom@^6.25.1/"
+  }
+}
+</script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
